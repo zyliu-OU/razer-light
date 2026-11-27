@@ -1,0 +1,12 @@
+[Unit]
+Description=Make the GNOME brightness slider control the Intel-driven internal panel
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/razer_brightness_sync.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target
