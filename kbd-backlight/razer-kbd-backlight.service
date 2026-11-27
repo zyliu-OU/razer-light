@@ -1,0 +1,17 @@
+[Unit]
+Description=Expose the Razer keyboard backlight as a kbd_backlight LED (GNOME slider)
+# razer-keyboard-color.service runs After=multi-user.target, so hang off
+# graphical.target; WantedBy=multi-user.target here makes an ordering cycle
+# and systemd silently drops this job at boot.
+After=systemd-udev-settle.service multi-user.target razer-keyboard-color.service
+Wants=razer-keyboard-color.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/razer_kbd_backlight.py
+# Let UPower (and so GNOME) see the new LED if it started before us.
+ExecStartPost=/bin/sh -c 'for i in $(seq 50); do [ -e "/sys/class/leds/razer::kbd_backlight" ] && break; sleep 0.1; done; systemctl try-restart upower.service'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical.target
